@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小运智能助手 · 全能AI学习伙伴</title>
+    <!-- 设置浏览器标签页图标 -->
+    <link rel="icon" href="01.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1; --primary-light: #818cf8; --primary-dark: #4f46e5;
+            --math-color: #06b6d4; --chinese-color: #d97706; --english-color: #10b981;
+            --science-color: #10b981; --history-color: #f59e0b; --geo-color: #0ea5e9;
+            --bio-color: #8b5cf6; --chem-color: #ec4899; --astro-color: #8b5cf6;
+            --comp-color: #10b981; --lang-color: #f59e0b; --time-color: #0ea5e9;
+            --danger-color: #ef4444; --success-color: #10b981; --text-primary: #1f2937;
+            --text-secondary: #6b7280; --bg-color: #f9fafb; --card-color: #ffffff;
+            --border-color: #e5e7eb; --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1); --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1); --tab-active: #6366f1; --tab-inactive: #e5e7eb;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif; }
+        body { background-color:var(--bg-color); color:var(--text-primary); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; }
+        #passwordProtection { position:fixed; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); display:flex; justify-content:center; align-items:center; z-index:9999; flex-direction:column; padding:20px; }
+        .password-container { background-color:rgba(255,255,255,0.95); border-radius:20px; padding:40px; box-shadow:var(--shadow-xl); max-width:500px; width:100%; text-align:center; animation:scaleIn 0.4s ease; }
+        @keyframes scaleIn { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+        .password-container h2 { color:var(--primary-color); margin-bottom:10px; font-size:28px; }
+        .password-container p { color:var(--text-secondary); margin-bottom:30px; }
+        .password-input { width:100%; padding:18px 20px; border:2px solid var(--border-color); border-radius:12px; font-size:18px; margin-bottom:20px; text-align:center; transition:all 0.3s; }
+        .password-input:focus { outline:none; border-color:var(--primary-color); box-shadow:0 0 0 3px rgba(99,102,241,0.2); }
+        .password-btn { background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); color:white; border:none; border-radius:12px; padding:18px 30px; font-size:18px; font-weight:600; cursor:pointer; transition:all 0.3s; width:100%; }
+        .password-btn:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+        .password-error { color:var(--danger-color); margin-top:15px; display:none; }
+        .password-hint { font-size:14px; color:var(--text-secondary); margin-top:15px; visibility:hidden; height:0; }
+        .chat-tabs { display:flex; align-items:center; gap:10px; padding:10px 15px; background-color:var(--card-color); border-radius:12px; box-shadow:var(--shadow-sm); margin-bottom:15px; overflow-x:auto; white-space:nowrap; scrollbar-width:thin; }
+        .chat-tabs::-webkit-scrollbar { height:4px; } .chat-tabs::-webkit-scrollbar-thumb { background-color:var(--primary-light); border-radius:2px; }
+        .chat-tab { display:flex; align-items:center; gap:8px; padding:8px 15px; border-radius:8px; background-color:var(--tab-inactive); color:var(--text-primary); cursor:pointer; transition:all 0.2s; font-size:14px; white-space:nowrap; }
+        .chat-tab.active { background-color:var(--tab-active); color:white; }
+        .chat-tab-close { font-size:12px; width:18px; height:18px; display:flex; align-items:center; justify-content:center; border-radius:50%; background-color:rgba(0,0,0,0.1); color:inherit; cursor:pointer; }
+        .chat-tab.active .chat-tab-close { background-color:rgba(255,255,255,0.2); }
+        .add-chat-tab { width:36px; height:36px; border-radius:8px; background-color:var(--tab-inactive); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+        .add-chat-tab:hover { background-color:var(--primary-light); color:white; }
+        .container { max-width:1400px; width:100%; margin:0 auto; padding:20px; display:flex; flex-direction:column; flex-grow:1; display:none; }
+        header { display:flex; justify-content:space-between; align-items:center; padding:20px 0; margin-bottom:15px; border-bottom:1px solid var(--border-color); }
+        .logo { display:flex; align-items:center; gap:15px; }
+        .logo-icon { width:48px; height:48px; background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:24px; }
+        .logo-text h1 { font-size:28px; font-weight:700; background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .logo-text p { color:var(--text-secondary); font-size:14px; }
+        .header-actions { display:flex; gap:15px; }
+        .btn { padding:10px 20px; border-radius:10px; border:none; font-weight:600; cursor:pointer; transition:all 0.3s; display:flex; align-items:center; gap:8px; }
+        .btn-primary { background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); color:white; }
+        .btn-secondary { background-color:var(--card-color); color:var(--text-primary); border:1px solid var(--border-color); }
+        .btn:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+        .main-content { display:flex; gap:30px; flex-grow:1; height:calc(100vh - 240px); }
+        .chat-section { flex:3; display:flex; flex-direction:column; background-color:var(--card-color); border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden; height:100%; }
+        .chat-header { padding:20px 25px; background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); color:white; }
+        .chat-header h2 { font-size:20px; margin-bottom:5px; } .chat-header p { opacity:0.9; font-size:14px; }
+        .chat-container { flex-grow:1; display:flex; flex-direction:column; overflow:hidden; height:100%; }
+        .chat-box { flex-grow:1; overflow-y:auto; padding:25px; display:flex; flex-direction:column; gap:25px; max-height:unset; scrollbar-width:thin; }
+        .chat-box::-webkit-scrollbar { width:6px; } .chat-box::-webkit-scrollbar-thumb { background-color:var(--primary-light); border-radius:3px; }
+        .message { display:flex; gap:15px; animation:fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .user-message { flex-direction:row-reverse; }
+        .message-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:18px; }
+        .user-message .message-avatar { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:white; }
+        .bot-message .message-avatar { background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); color:white; }
+        .message-content { max-width:80%; padding:18px 22px; border-radius:18px; line-height:1.8; box-shadow:var(--shadow-sm); }
+        .user-message .message-content { background-color:#fef3c7; color:#92400e; border-top-right-radius:5px; }
+        .bot-message .message-content { background-color:white; color:var(--text-primary); border:1px solid var(--border-color); border-top-left-radius:5px; }
+        .message-time { font-size:12px; color:var(--text-secondary); margin-top:5px; text-align:right; }
+        .formula-box { background-color:#f0f9ff; border-left:4px solid var(--math-color); padding:15px; margin:10px 0; border-radius:8px; font-family:'Courier New',monospace; }
+        .step-solution { background-color:#f8fafc; border-radius:10px; padding:15px; margin:10px 0; border-left:4px solid var(--math-color); }
+        .step-title { font-weight:600; color:var(--math-color); margin-bottom:8px; }
+        .knowledge-card { background-color:#f8fafc; border-radius:10px; padding:15px; margin:10px 0; border:1px solid var(--border-color); }
+        .vocab-box { background-color:#f8fafc; border-radius:8px; padding:12px 15px; margin:8px 0; border-left:4px solid var(--chinese-color); }
+        .english-vocab { border-left-color:var(--english-color); }
+        .subject-tag { display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; margin-right:8px; margin-bottom:8px; }
+        .tag-math { background-color:#e0f7fa; color:var(--math-color); }
+        .tag-chinese { background-color:#fff3e0; color:var(--chinese-color); }
+        .tag-english { background-color:#e8f5e9; color:var(--english-color); }
+        .tag-physics { background-color:#dcfce7; color:#166534; } .tag-history { background-color:#fef3c7; color:#92400e; }
+        .tag-geography { background-color:#e0f2fe; color:#0c4a6e; } .tag-biology { background-color:#f3e8ff; color:#6b21a8; }
+        .tag-chemistry { background-color:#fce7f3; color:#9d174d; } .tag-astronomy { background-color:#1e1b4b; color:#c7d2fe; }
+        .tag-computer { background-color:#0c4a6e; color:#bae6fd; } .tag-time { background-color:#e0f2fe; color:var(--time-color); }
+        .tag-company { background-color:#fef3c7; color:var(--lang-color); }
+        .chat-input-container { padding:25px; border-top:1px solid var(--border-color); display:flex; gap:15px; }
+        .chat-input { flex-grow:1; padding:18px 22px; border:1px solid var(--border-color); border-radius:15px; font-size:16px; resize:none; min-height:60px; max-height:120px; transition:all 0.3s; }
+        .chat-input:focus { outline:none; border-color:var(--primary-color); box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
+        .chat-send-btn { background:linear-gradient(135deg,var(--primary-color),var(--primary-light)); color:white; border:none; border-radius:15px; width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; transition:all 0.3s; align-self:flex-end; }
+        .chat-send-btn:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+        .sidebar { flex:1.2; display:flex; flex-direction:column; gap:20px; height:100%; overflow-y:auto; scrollbar-width:thin; }
+        .sidebar::-webkit-scrollbar { width:4px; } .sidebar::-webkit-scrollbar-thumb { background-color:var(--primary-light); border-radius:2px; }
+        .card { background-color:var(--card-color); border-radius:20px; padding:25px; box-shadow:var(--shadow-lg); flex-shrink:0; }
+        .card-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+        .card-icon { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; color:white; }
+        .card-icon.math { background:linear-gradient(135deg,var(--math-color),#22d3ee); }
+        .card-icon.chinese { background:linear-gradient(135deg,var(--chinese-color),#fbbf24); }
+        .card-icon.english { background:linear-gradient(135deg,var(--english-color),#34d399); }
+        .card-icon.physics { background:linear-gradient(135deg,#10b981,#34d399); }
+        .card-icon.chemistry { background:linear-gradient(135deg,#ec4899,#f472b6); }
+        .card-icon.biology { background:linear-gradient(135deg,#8b5cf6,#a78bfa); }
+        .card-icon.geography { background:linear-gradient(135deg,#0ea5e9,#38bdf8); }
+        .card-icon.computer { background:linear-gradient(135deg,#10b981,#34d399); }
+        .card-icon.history { background:linear-gradient(135deg,var(--history-color),#fbbf24); }
+        .card-icon.time { background:linear-gradient(135deg,var(--time-color),#38bdf8); }
+        .card-icon.company { background:linear-gradient(135deg,var(--lang-color),#fbbf24); }
+        .card-title { font-size:20px; font-weight:700; color:var(--text-primary); } .card-subtitle { font-size:14px; color:var(--text-secondary); }
+        .feature-list { display:flex; flex-direction:column; gap:15px; }
+        .feature-item { display:flex; align-items:center; gap:12px; padding:15px; border-radius:12px; transition:all 0.3s; cursor:pointer; border:1px solid transparent; }
+        .feature-item:hover { background-color:rgba(99,102,241,0.05); border-color:var(--border-color); }
+        .feature-icon { width:40px; height:40px; border-radius:10px; background-color:rgba(99,102,241,0.1); display:flex; align-items:center; justify-content:center; color:var(--primary-color); font-size:18px; }
+        .feature-text h4 { font-size:16px; margin-bottom:4px; } .feature-text p { font-size:14px; color:var(--text-secondary); }
+        .info-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-color); font-size:14px; }
+        .info-item:last-child { border-bottom:none; } .info-label { color:var(--text-secondary); } .info-value { color:var(--text-primary); font-weight:500; }
+        .typing-indicator { display:none; padding:15px 20px; background-color:white; border-radius:18px; width:fit-content; box-shadow:var(--shadow-sm); border:1px solid var(--border-color); align-self:flex-start; margin-left:55px; }
+        .typing-indicator span { height:8px; width:8px; background-color:var(--primary-color); border-radius:50%; display:inline-block; margin-right:5px; opacity:0.4; }
+        .typing-indicator span:nth-child(1) { animation:typing 1.5s infinite; }
+        .typing-indicator span:nth-child(2) { animation:typing 1.5s infinite 0.2s; }
+        .typing-indicator span:nth-child(3) { animation:typing 1.5s infinite 0.4s; }
+        @keyframes typing { 0%,60%,100% { opacity:0.4; } 30% { opacity:1; } }
+        footer { text-align:center; padding:20px 0; margin-top:20px; border-top:1px solid var(--border-color); color:var(--text-secondary); font-size:14px; }
+        @media (max-width:1200px) { .main-content { flex-direction:column; height:auto; } .sidebar { flex-direction:row; flex-wrap:wrap; gap:15px; } .card { flex:1; min-width:200px; } .chat-section { height:60vh; } }
+        @media (max-width:768px) { .container { padding:15px; } header { flex-direction:column; gap:20px; text-align:center; } .chat-header,.card { padding:20px; } .chat-box { padding:20px; } .message-content { max-width:90%; } .password-container { padding:30px 20px; } .sidebar { flex-direction:column; } .card { min-width:100%; } .chat-section { height:50vh; } }
+    </style>
+</head>
+<body>
+    <div id="passwordProtection">
+        <div class="password-container">
+            <div style="margin-bottom:30px;">
+                <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--primary-color),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:white;font-size:36px;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2>小运智能助手</h2>
+                <p>全能AI学习伙伴 - 请验证身份后使用</p>
+            </div>
+            <div style="margin-bottom:25px;">
+                <input type="password" class="password-input" id="passwordInput" placeholder="请输入访问密码" autocomplete="off">
+                <button class="password-btn" id="passwordBtn"><i class="fas fa-unlock-alt"></i> 进入系统</button>
+                <div class="password-error" id="passwordError"><i class="fas fa-exclamation-circle"></i> 密码错误，请重试</div>
+                <div class="password-hint"></div>
+            </div>
+            <div style="font-size:13px;color:#888;margin-top:20px;">
+                <p>全学科智能助手：数学/语文/英语/历史/地理/物理/化学/生物/天文/计算机</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <header>
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-robot"></i></div>
+                <div class="logo-text">
+                    <h1>小运智能助手</h1>
+                    <p>多对话记忆 | 全学科覆盖 | 数学方程求解 | 实时时间查询</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="knowledgeBtn"><i class="fas fa-book-open"></i> 全学科知识库</button>
+                <button class="btn btn-secondary" id="memoryBtn"><i class="fas fa-brain"></i> 记忆状态</button>
+            </div>
+        </header>
+
+        <div class="chat-tabs" id="chatTabs">
+            <div class="chat-tab active" data-id="chat1"><span>新对话</span><span class="chat-tab-close" data-id="chat1">&times;</span></div>
+            <div class="add-chat-tab" id="addChatTab"><i class="fas fa-plus"></i></div>
+        </div>
+
+        <div class="main-content">
+            <section class="chat-section">
+                <div class="chat-header">
+                    <h2>小运智能助手 <span style="font-size:14px;opacity:0.9;">(全学科知识库已加载)</span></h2>
+                    <p>支持汉字+符号混合数学计算、方程求解、全学科问答、日常陪伴聊天</p>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-box" id="chatBox">
+                        <div class="message bot-message" data-chat="chat1">
+                            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                            <div class="message-content">
+                                <p>你好呀！我是小运，你的全能AI学习伙伴！</p>
+                                <p>我已完成全面升级，现在可以做到：</p>
+                                <ul style="margin-left:20px;margin-top:10px;">
+                                    <li><strong>数学全能计算</strong>：支持汉字+符号混合算式、一元/二元方程求解、几何公式计算</li>
+                                    <li><strong>多对话记忆</strong>：像Deepseek一样新建/切换对话，历史内容不丢失</li>
+                                    <li><strong>实时信息查询</strong>：时间/公历/农历/生肖/星座，口语化提问即可</li>
+                                    <li><strong>语文英语强化</strong>：海量字词/成语/词汇库，日常聊天通情达理</li>
+                                    <li><strong>全学科覆盖</strong>：历史/天文/物理/化学/生物/地理/计算机等10大学科精准解答</li>
+                                </ul>
+                                <p>试试问我：<br>3加5乘2等于多少？ | x+5=12 求x | x+y=10,2x-y=5 求x和y | 现在几点了？ | 憧憬是什么意思？</p>
+                                <div class="message-time" id="initTime"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator"><span></span><span></span><span></span></div>
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="输入你的问题...（支持汉字+符号混合数学算式、自然语言提问）"></textarea>
+                        <button class="chat-send-btn" id="sendBtn" type="button"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <!-- 所有卡片均保留原有设计，未添加图片卡片 -->
+                <div class="card">
+                    <div class="card-header"><div class="card-icon time"><i class="fas fa-clock"></i></div><div><h3 class="card-title">实时信息</h3><p class="card-subtitle">自动刷新 | 支持口语化查询</p></div></div>
+                    <div class="feature-list" id="realTimeInfo"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon math"><i class="fas fa-calculator"></i></div><div><h3 class="card-title">数学全能计算</h3><p class="card-subtitle">混合运算/方程/几何公式</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="3加5乘2等于多少"><div class="feature-icon"><i class="fas fa-plus"></i></div><div class="feature-text"><h4>混合运算</h4><p>汉字+符号混合算式识别</p></div></div>
+                        <div class="feature-item" data-example="x+5=12 求x"><div class="feature-icon"><i class="fas fa-square-root-variable"></i></div><div class="feature-text"><h4>一元方程求解</h4><p>一元一次/一元二次方程</p></div></div>
+                        <div class="feature-item" data-example="x+y=10, 2x-y=5 求x和y"><div class="feature-icon"><i class="fas fa-project-diagram"></i></div><div class="feature-text"><h4>二元方程组</h4><p>二元一次方程组求解</p></div></div>
+                        <div class="feature-item" data-example="圆的面积公式是什么"><div class="feature-icon"><i class="fas fa-shapes"></i></div><div class="feature-text"><h4>几何公式</h4><p>面积/体积/周长计算</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon chinese"><i class="fas fa-pen-fancy"></i></div><div><h3 class="card-title">语文</h3><p class="card-subtitle">字词/成语/近反义词/语法</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="憧憬是什么意思"><div class="feature-icon"><i class="fas fa-font"></i></div><div class="feature-text"><h4>词语解释</h4><p>常用词语解析</p></div></div>
+                        <div class="feature-item" data-example="画龙点睛的寓意"><div class="feature-icon"><i class="fas fa-book"></i></div><div class="feature-text"><h4>成语解析</h4><p>成语含义+出处+例句</p></div></div>
+                        <div class="feature-item" data-example="的地得的用法"><div class="feature-icon"><i class="fas fa-punctuation"></i></div><div class="feature-text"><h4>语法标点</h4><p>用法规则详解</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon english"><i class="fas fa-language"></i></div><div><h3 class="card-title">英语</h3><p class="card-subtitle">词汇/短语/语法/翻译</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="happy的近义词"><div class="feature-icon"><i class="fas fa-thesaurus"></i></div><div class="feature-text"><h4>词汇拓展</h4><p>近义词/反义词/词性</p></div></div>
+                        <div class="feature-item" data-example="give up是什么意思"><div class="feature-icon"><i class="fas fa-phrase"></i></div><div class="feature-text"><h4>短语翻译</h4><p>常用短语解析+例句</p></div></div>
+                        <div class="feature-item" data-example="apple的词性和用法"><div class="feature-icon"><i class="fas fa-tag"></i></div><div class="feature-text"><h4>语法解析</h4><p>词性/用法/时态</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon history"><i class="fas fa-landmark"></i></div><div><h3 class="card-title">历史与文明</h3><p class="card-subtitle">世界历史与中国历史</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="世界历史的主要阶段"><div class="feature-icon"><i class="fas fa-globe"></i></div><div class="feature-text"><h4>世界历史脉络</h4><p>人类文明发展进程</p></div></div>
+                        <div class="feature-item" data-example="中国通史概览"><div class="feature-icon"><i class="fas fa-scroll"></i></div><div class="feature-text"><h4>中国通史</h4><p>从夏商周到现代中国</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon physics"><i class="fas fa-atom"></i></div><div><h3 class="card-title">物理</h3><p class="card-subtitle">力学/电学/光学/热学</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="什么是浮力"><div class="feature-icon"><i class="fas fa-water"></i></div><div class="feature-text"><h4>力与运动</h4><p>浮力、重力、牛顿定律</p></div></div>
+                        <div class="feature-item" data-example="欧姆定律是什么"><div class="feature-icon"><i class="fas fa-bolt"></i></div><div class="feature-text"><h4>电学基础</h4><p>欧姆定律、电路特点</p></div></div>
+                        <div class="feature-item" data-example="光的反射定律"><div class="feature-icon"><i class="fas fa-lightbulb"></i></div><div class="feature-text"><h4>光学与电磁</h4><p>反射、折射、电磁感应</p></div></div>
+                        <div class="feature-item" data-example="功和能有什么区别"><div class="feature-icon"><i class="fas fa-cogs"></i></div><div class="feature-text"><h4>功与能</h4><p>功、功率、动能、势能</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon chemistry"><i class="fas fa-flask"></i></div><div><h3 class="card-title">化学</h3><p class="card-subtitle">元素/反应/材料/pH</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="元素周期表是什么"><div class="feature-icon"><i class="fas fa-table"></i></div><div class="feature-text"><h4>元素周期</h4><p>门捷列夫与周期表</p></div></div>
+                        <div class="feature-item" data-example="酸碱中和反应"><div class="feature-icon"><i class="fas fa-vials"></i></div><div class="feature-text"><h4>反应类型</h4><p>化合、分解、置换、复分解</p></div></div>
+                        <div class="feature-item" data-example="氧化还原反应例子"><div class="feature-icon"><i class="fas fa-fire"></i></div><div class="feature-text"><h4>氧化还原</h4><p>电子转移与化合价</p></div></div>
+                        <div class="feature-item" data-example="pH值是什么意思"><div class="feature-icon"><i class="fas fa-tint"></i></div><div class="feature-text"><h4>溶液酸碱</h4><p>pH值与常见物质</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon biology"><i class="fas fa-dna"></i></div><div><h3 class="card-title">生物</h3><p class="card-subtitle">细胞/遗传/生态/人体</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="细胞的结构是什么"><div class="feature-icon"><i class="fas fa-microscope"></i></div><div class="feature-text"><h4>细胞基础</h4><p>细胞膜、质、核、器</p></div></div>
+                        <div class="feature-item" data-example="DNA的作用"><div class="feature-icon"><i class="fas fa-dna"></i></div><div class="feature-text"><h4>遗传物质</h4><p>DNA双螺旋与基因</p></div></div>
+                        <div class="feature-item" data-example="生态系统包括哪些"><div class="feature-icon"><i class="fas fa-tree"></i></div><div class="feature-text"><h4>生态系统</h4><p>生产者、消费者、分解者</p></div></div>
+                        <div class="feature-item" data-example="人体免疫系统如何工作"><div class="feature-icon"><i class="fas fa-shield-virus"></i></div><div class="feature-text"><h4>免疫与循环</h4><p>三道防线、血液循环</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon geography"><i class="fas fa-globe-americas"></i></div><div><h3 class="card-title">地理</h3><p class="card-subtitle">地球/气候/板块/水循环</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="地球的内部结构"><div class="feature-icon"><i class="fas fa-globe"></i></div><div class="feature-text"><h4>地球结构</h4><p>地壳、地幔、地核</p></div></div>
+                        <div class="feature-item" data-example="世界主要气候类型"><div class="feature-icon"><i class="fas fa-cloud-sun"></i></div><div class="feature-text"><h4>气候分布</h4><p>热带、温带、寒带气候</p></div></div>
+                        <div class="feature-item" data-example="板块构造学说"><div class="feature-icon"><i class="fas fa-mountain"></i></div><div class="feature-text"><h4>板块运动</h4><p>六大板块与地震火山</p></div></div>
+                        <div class="feature-item" data-example="水循环的过程"><div class="feature-icon"><i class="fas fa-water"></i></div><div class="feature-text"><h4>水循环</h4><p>蒸发、降水、径流</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon computer"><i class="fas fa-laptop-code"></i></div><div><h3 class="card-title">信息技术</h3><p class="card-subtitle">编程/AI/网络/数据库</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="什么是算法"><div class="feature-icon"><i class="fas fa-code"></i></div><div class="feature-text"><h4>算法与编程</h4><p>排序、搜索、语言类型</p></div></div>
+                        <div class="feature-item" data-example="人工智能是什么"><div class="feature-icon"><i class="fas fa-brain"></i></div><div class="feature-text"><h4>人工智能</h4><p>机器学习、深度学习</p></div></div>
+                        <div class="feature-item" data-example="计算机网络怎么分类"><div class="feature-icon"><i class="fas fa-network-wired"></i></div><div class="feature-text"><h4>网络基础</h4><p>LAN、WAN、TCP/IP</p></div></div>
+                        <div class="feature-item" data-example="云计算的优势"><div class="feature-icon"><i class="fas fa-cloud"></i></div><div class="feature-text"><h4>云与大数据</h4><p>云计算、大数据概念</p></div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon company"><i class="fas fa-heart"></i></div><div><h3 class="card-title">日常陪伴</h3><p class="card-subtitle">祝福语/暖心安慰/闲聊</p></div></div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="祝我天天开心"><div class="feature-icon"><i class="fas fa-smile"></i></div><div class="feature-text"><h4>开心祝福</h4><p>日常暖心祝福语</p></div></div>
+                        <div class="feature-item" data-example="今天好累啊"><div class="feature-icon"><i class="fas fa-hug"></i></div><div class="feature-text"><h4>暖心安慰</h4><p>情绪疏导陪伴</p></div></div>
+                        <div class="feature-item" data-example="给我讲个笑话"><div class="feature-icon"><i class="fas fa-laugh"></i></div><div class="feature-text"><h4>轻松闲聊</h4><p>笑话/故事/日常聊天</p></div></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+        <footer><p>© 2026 小运智能助手 | 多对话记忆版 | 全学科知识库已加载 | 方程求解增强 | 二元方程组+一元二次方程 | 模糊匹配</p></footer>
+    </div>
+
+    <script>
+        // ========== 全局变量 ==========
+        let chatId = 1;
+        let currentChat = 'chat1';
+        let chatData = JSON.parse(localStorage.getItem('chatData')) || {
+            chat1: { title:'新对话', messages:[{ isUser:false, content:'你好呀！我是小运，你的全能AI学习伙伴！我已完成全面升级，现在可以做到：<br>• 数学全能计算：支持汉字+符号混合算式、一元/二元方程求解、几何公式计算<br>• 多对话记忆：像Deepseek一样新建/切换对话，历史内容不丢失<br>• 实时信息查询：时间/公历/农历/生肖/星座，口语化提问即可<br>• 语文英语强化：海量字词/成语/词汇库，日常聊天通情达理<br>• 全学科覆盖：历史/天文/物理/化学/生物/地理/计算机等10大学科精准解答<br><br>试试问我：<br>3加5乘2等于多少？ | x+5=12 求x | x+y=10,2x-y=5 求x和y | 现在几点了？ | 憧憬是什么意思？', time:'' }], context:[] }
+        };
+        const MAX_CONTEXT_LENGTH = 20;
+        const CORRECT_PASSWORD = '20260203';
+
+        // ========== 时间/农历/星座 ==========
+        function getCurrentTimeStr(){ const now=new Date(); return `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`; }
+        function getRealTimeInfo(){
+            const now=new Date(); const y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
+            const h=now.getHours().toString().padStart(2,'0'), min=now.getMinutes().toString().padStart(2,'0'), sec=now.getSeconds().toString().padStart(2,'0');
+            const weekList=['星期日','星期一','星期二','星期三','星期四','星期五','星期六']; const week=weekList[now.getDay()];
+            const lunarRes=solar2Lunar(y,m,d); const starSign=getStarSign(m,d);
+            let animal=lunarRes.animal; if(y===2026&&(m>2||(m===2&&d>=17))) animal='马';
+            return { time:`${h}:${min}:${sec}`, solar:`${y}年${m}月${d}日 ${week}`, lunar:lunarRes.lunarDate, animal, lunarYear:lunarRes.lunarYear, starSign, week, year:y };
+        }
+        function solar2Lunar(solarY,solarM,solarD){
+            const lunarInfo=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0];
+            const nStr2=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+            const animalArr=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+            let offset=Math.floor((Date.UTC(solarY,solarM-1,solarD)-Date.UTC(1900,0,31))/86400000);
+            let i,leap=0,temp=0;
+            for(i=1900;i<2100&&offset>0;i++){ temp=getLunarYearDays(i); offset-=temp; }
+            if(offset<0){ offset+=temp; i--; }
+            const lunarYear=i; leap=getLeapMonth(lunarYear); let isLeap=false;
+            for(i=1;i<13&&offset>0;i++){
+                if(leap>0&&i==leap+1&&!isLeap){ i--; isLeap=true; temp=getLunarMonthDays(lunarYear,i); }
+                else { temp=getLunarMonthDays(lunarYear,i); }
+                if(isLeap&&i==leap+1) isLeap=false;
+                offset-=temp;
+            }
+            if(offset<0){ offset+=temp; i--; }
+            const lunarMonth=i, lunarDay=offset+1;
+            const mStr=nStr2[lunarMonth-1]+'月';
+            const dStr=lunarDay<10?'初'+lunarDay:(lunarDay===10?'初十':(lunarDay<20?'十'+(lunarDay-10):(lunarDay===20?'二十':(lunarDay<30?'廿'+(lunarDay-20):'三十'))));
+            const animalIndex=(lunarYear-1900)%12;
+            return { lunarYear, lunarDate:`${lunarYear}年${mStr}${dStr}`, animal:animalArr[animalIndex] };
+            function getLunarYearDays(y){ let s=348; for(let i=0x8000;i>0x8;i>>=1) s+=(lunarInfo[y-1900]&i)?1:0; return s+getLeapMonthDays(y); }
+            function getLunarMonthDays(y,m){ return (lunarInfo[y-1900]&(0x10000>>m))?30:29; }
+            function getLeapMonthDays(y){ let l=getLeapMonth(y); return l?((lunarInfo[y-1900]&0x10000>>l)?30:29):0; }
+            function getLeapMonth(y){ return lunarInfo[y-1900]&0xf; }
+        }
+        function getStarSign(m,d){
+            const starList=[{name:'水瓶座',end:218},{name:'双鱼座',end:320},{name:'白羊座',end:419},{name:'金牛座',end:520},{name:'双子座',end:621},{name:'巨蟹座',end:722},{name:'狮子座',end:822},{name:'处女座',end:922},{name:'天秤座',end:1023},{name:'天蝎座',end:1122},{name:'射手座',end:1221},{name:'摩羯座',end:1231}];
+            const md=m*100+d; for(let i=0;i<starList.length;i++){ if(md<=starList[i].end) return starList[i].name; } return '摩羯座';
+        }
+        function renderRealTimeInfo(){
+            const info=getRealTimeInfo();
+            document.getElementById('realTimeInfo').innerHTML=`
+            <div class="info-item"><span class="info-label">当前时间</span><span class="info-value">${info.time}</span></div>
+            <div class="info-item"><span class="info-label">公历日期</span><span class="info-value">${info.solar}</span></div>
+            <div class="info-item"><span class="info-label">农历日期</span><span class="info-value">${info.lunar}</span></div>
+            <div class="info-item"><span class="info-label">本年生肖</span><span class="info-value">${info.animal}年</span></div>
+            <div class="info-item"><span class="info-label">当前星座</span><span class="info-value">${info.starSign}</span></div>`;
+        }
+
+        // ========== 模糊匹配 ==========
+        function extractCoreKeywords(text){
+            const stopWords=['的','了','是','在','我','有','和','就','不','人','都','一','一个','上','也','很','到','说','要','去','你','会','着','没有','看','好','自己','这','他','她','它','们','什么','吗','呢','啊','哦','吧','呀','啥','咋','怎么','怎样','如何','为什么','哪里','哪个','可以','应该','需要','请','给','把','被','从','对','向','关于','对于','以及','或者','但','如果','虽然','因为','所以','意思','含义','解释','说明','用法','是什么','什么是','告诉我','讲一下','说一下','介绍','了解'];
+            let cleaned=text.replace(/[，。！？、；：""''（）【】《》\s,\!\.\?;:'"()\[\]<>]+/g,' ').trim();
+            const words=cleaned.split(/\s+/); const keywords=[];
+            for(const w of words){ if(w.length>=1&&!stopWords.includes(w.toLowerCase())){ keywords.push(w.toLowerCase()); } }
+            if(keywords.length===0&&cleaned.length>0) keywords.push(cleaned.toLowerCase());
+            return keywords;
+        }
+        function fuzzyMatchInDict(userInput,dataDict){
+            const userKW=extractCoreKeywords(userInput); if(userKW.length===0) return null;
+            let bestKey=null, bestScore=0; const keys=Object.keys(dataDict);
+            for(const key of keys){
+                const keyKW=extractCoreKeywords(key); let matchCount=0;
+                for(const uk of userKW){ for(const kk of keyKW){ if(uk.includes(kk)||kk.includes(uk)){ matchCount++; break; } } }
+                let score=matchCount/Math.max(keyKW.length,1);
+                for(const uk of userKW){ if(key.toLowerCase().includes(uk)&&uk.length>=2) score+=1.5; }
+                for(const kk of keyKW){ if(userInput.toLowerCase().includes(kk)&&kk.length>=2) score+=1.5; }
+                if(userInput.trim()===key) score=100;
+                if(score>bestScore){ bestScore=score; bestKey=key; }
+            }
+            if(bestScore>=0.5) return { key:bestKey, score:bestScore, content:dataDict[bestKey] };
+            return null;
+        }
+
+        // ========== 数学核心 ==========
+        const MATH_WORD_MAP={'加':'+','加上':'+','和':'+','减':'-','减去':'-','差':'-','乘':'*','乘以':'*','乘上':'*','积':'*','除':'/','除以':'/','商':'/','的平方':'**2','平方':'**2','的立方':'**3','立方':'**3','开方':'Math.sqrt','根号':'Math.sqrt','等于':'=','等于多少':'=','是多少':'=','求':'=','左括号':'(','右括号':')','小括号':'(','）':')','（':'(','x':'x','X':'x','y':'y','Y':'y','的次方':'**','次方':'**','百分之':'%','的百分之':'%'};
+        function parseMathExpression(input){
+            let exp=input.trim();
+            exp=exp.replace(/＋/g,'+').replace(/－/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/＝/g,'=').replace(/（/g,'(').replace(/）/g,')').replace(/［/g,'[').replace(/］/g,']').replace(/²/g,'**2').replace(/³/g,'**3');
+            exp=exp.replace(/x的平方/gi,'x**2').replace(/x平方/gi,'x**2').replace(/y的平方/gi,'y**2').replace(/y平方/gi,'y**2').replace(/x的立方/gi,'x**3').replace(/x立方/gi,'x**3');
+            for(const [word,op] of Object.entries(MATH_WORD_MAP)){ const reg=new RegExp(word,'g'); exp=exp.replace(reg,op); }
+            exp=exp.replace(/(\d+)的(\d+)次方/g,'$1**$2'); exp=exp.replace(/(\d+)百分之(\d+)/g,'$1*$2/100'); exp=exp.replace(/百分之(\d+)/g,'$1/100');
+            exp=exp.replace(/[^0-9+\-*/().xysqrtMath,=%^]/g,''); exp=exp.replace(/\^/g,'**'); return exp;
+        }
+        function safeMathCalc(expr){ try{ if(/[^0-9+\-*/().%\s]/.test(expr)&&!/Math\.sqrt/.test(expr)) return null; const f=new Function('return '+expr); const r=f(); return isFinite(r)?r:null; }catch(e){ return null; } }
+        function solveLinearEquation(expr){
+            try{
+                const reg=/([+\-]?\d*\.?\d*)x\s*([+\-]?\d*\.?\d*)\s*=\s*([+\-]?\d*\.?\d*)/; const m=expr.match(reg); if(!m) return null;
+                let a=parseFloat(m[1]||'1'); if(m[1]==='-') a=-1; if(m[1]===''||m[1]==='+') a=1;
+                const b=parseFloat(m[2]||'0'), c=parseFloat(m[3]); const x=(c-b)/a;
+                return { equation:`${a}x ${b>=0?'+':''}${b} = ${c}`, solution:x, steps:[`移项得：${a}x = ${c} ${b>=0?'-':'+'}${Math.abs(b)}`,`计算得：${a}x = ${c-b}`,`两边除以${a}得：x = ${(c-b)/a}`] };
+            }catch(e){ return null; }
+        }
+        function solveQuadraticEquation(expr){
+            try{
+                const clean=expr.replace(/\s+/g,''); const patterns=[/([+\-]?\d*\.?\d*)x\*\*2\s*([+\-]?\d*\.?\d*)x\s*([+\-]?\d*\.?\d*)\s*=\s*0/,/([+\-]?\d*\.?\d*)x\*\*2\s*([+\-]?\d*\.?\d*)x\s*=\s*([+\-]?\d*\.?\d*)/,/([+\-]?\d*\.?\d*)x\*\*2\s*=\s*([+\-]?\d*\.?\d*)x\s*([+\-]?\d*\.?\d*)/];
+                let a,b,c,matched=false;
+                for(const p of patterns){ const m=clean.match(p); if(m){ a=parseFloat(m[1]||'1'); if(m[1]==='-') a=-1; if(m[1]===''||m[1]==='+') a=1; b=parseFloat(m[2]||'0'); if(m[2]==='-') b=-1; if(m[2]===''||m[2]==='+') b=1; c=parseFloat(m[3]||'0'); if(m[3]==='-') c=-1; if(m[3]===''||m[3]==='+') c=1; matched=true; break; } }
+                if(!matched) return null;
+                const d=b*b-4*a*c; const steps=[`判别式 Δ = b²-4ac = ${b}² - 4×${a}×${c} = ${b*b} - ${4*a*c} = ${d}`];
+                if(d>0){ const sqrtD=Math.sqrt(d); const x1=(-b+sqrtD)/(2*a), x2=(-b-sqrtD)/(2*a); steps.push(`Δ > 0，方程有两个不相等的实根`); steps.push(`x₁ = (-b+√Δ)/(2a) = (${-b}+${sqrtD.toFixed(4)})/${2*a} = ${x1}`); steps.push(`x₂ = (-b-√Δ)/(2a) = (${-b}-${sqrtD.toFixed(4)})/${2*a} = ${x2}`); return { equation:`${a}x² ${b>=0?'+':''}${b}x ${c>=0?'+':''}${c} = 0`, type:'两不等实根', solutions:[x1,x2], steps }; }
+                else if(d===0){ const x=-b/(2*a); steps.push(`Δ = 0，方程有两个相等的实根（重根）`); steps.push(`x = -b/(2a) = ${-b}/${2*a} = ${x}`); return { equation:`${a}x² ${b>=0?'+':''}${b}x ${c>=0?'+':''}${c} = 0`, type:'重根', solutions:[x], steps }; }
+                else { const real=-b/(2*a); const imag=Math.sqrt(-d)/(2*a); steps.push(`Δ < 0，方程有两个共轭复根`); steps.push(`x₁ = ${real} + ${imag.toFixed(4)}i`); steps.push(`x₂ = ${real} - ${imag.toFixed(4)}i`); return { equation:`${a}x² ${b>=0?'+':''}${b}x ${c>=0?'+':''}${c} = 0`, type:'共轭复根', solutions:[`${real}+${imag.toFixed(4)}i`,`${real}-${imag.toFixed(4)}i`], steps }; }
+            }catch(e){ return null; }
+        }
+        function solveTwoVarSystem(input){
+            try{
+                const clean=input.replace(/\s+/g,''); const eqSplit=clean.split(/[,，;；\n和]+/).filter(s=>s.includes('=')&&(s.includes('x')||s.includes('y'))); if(eqSplit.length<2) return null;
+                const eq1=eqSplit[0], eq2=eqSplit[1];
+                const parseEq=(eq)=>{ eq=eq.replace(/y/g,'y').replace(/x/g,'x'); const sides=eq.split('='); if(sides.length!==2) return null; let left=sides[0], right=sides[1]; if(right==='0'||right==='0.0') right='0'; const leftTerms=left.match(/([+\-]?\d*\.?\d*)[xy]/g)||[]; const rightVal=parseFloat(right)||0; let coeffX=0,coeffY=0; for(const term of leftTerms){ let coeffStr=term.replace(/[xy]/g,''); let coeff=1; if(coeffStr==='-'||coeffStr==='') coeff=(coeffStr==='-')?-1:1; else if(coeffStr==='+') coeff=1; else coeff=parseFloat(coeffStr); if(term.includes('x')) coeffX=coeff; if(term.includes('y')) coeffY=coeff; } const constMatch=left.match(/([+\-]?\d+\.?\d*)(?![xy\d]*[xy])/g); let constVal=0; if(constMatch){ constVal=constMatch.reduce((s,v)=>s+parseFloat(v),0); } return { coeffX,coeffY,constVal,rhs:rightVal }; };
+                const e1=parseEq(eq1), e2=parseEq(eq2); if(!e1||!e2) return null;
+                const a1=e1.coeffX, b1=e1.coeffY, c1=e1.rhs-e1.constVal; const a2=e2.coeffX, b2=e2.coeffY, c2=e2.rhs-e2.constVal;
+                const det=a1*b2-a2*b1; if(Math.abs(det)<1e-10) return null;
+                const x=(c1*b2-c2*b1)/det, y=(a1*c2-a2*c1)/det;
+                return { eq1Str:`${a1}x ${b1>=0?'+':''}${b1}y = ${c1}`, eq2Str:`${a2}x ${b2>=0?'+':''}${b2}y = ${c2}`, x, y, det, steps:[`方程组：${a1}x ${b1>=0?'+':''}${b1}y = ${c1}  ...①`,`　　　　${a2}x ${b2>=0?'+':''}${b2}y = ${c2}  ...②`,`行列式 D = a₁b₂ - a₂b₁ = ${a1}×${b2} - ${a2}×${b1} = ${det}`,`x = (c₁b₂-c₂b₁)/D = (${c1}×${b2}-${c2}×${b1})/${det} = ${x}`,`y = (a₁c₂-a₂c₁)/D = (${a1}×${c2}-${a2}×${c1})/${det} = ${y}`] };
+            }catch(e){ return null; }
+        }
+        function handleMathQuery(input){
+            const lower=input.toLowerCase(); let res=`<span class="subject-tag tag-math">数学</span> <strong>${input}</strong><br>`;
+            const expr=parseMathExpression(input);
+            const two=solveTwoVarSystem(input); if(two){ res+=`<div class="formula-box">${two.eq1Str}<br>${two.eq2Str}</div><div class="step-solution"><div class="step-title">解题步骤（消元法）：</div>`; two.steps.forEach(s=>res+=`<p>${s}</p>`); res+=`</div><strong>最终结果：x = ${two.x}, y = ${two.y}</strong>`; return res; }
+            const quad=solveQuadraticEquation(expr); if(quad){ res+=`<div class="formula-box">${quad.equation}</div><div class="step-solution"><div class="step-title">解题步骤：</div>`; quad.steps.forEach(s=>res+=`<p>${s}</p>`); res+=`</div><strong>结果（${quad.type}）：${quad.solutions.join(' , ')}</strong>`; return res; }
+            if(expr.includes('x')&&expr.includes('=')){ const lin=solveLinearEquation(expr); if(lin){ res+=`<div class="formula-box">${lin.equation}</div><div class="step-solution"><div class="step-title">解题步骤：</div>`; lin.steps.forEach(s=>res+=`<p>${s}</p>`); res+=`</div><strong>最终结果：x = ${lin.solution}</strong>`; return res; } }
+            const calc=safeMathCalc(expr); if(calc!==null){ res+=`<div class="formula-box">${expr.replace(/\*\*/g,'^')} = ${calc}</div><strong>计算结果：${calc}</strong>`; return res; }
+            const geom={'圆的面积':'圆的面积公式：<div class="formula-box">S = πr²</div>','圆的周长':'圆的周长公式：<div class="formula-box">C = 2πr = πd</div>','三角形面积':'三角形面积公式：<div class="formula-box">S = 底 × 高 ÷ 2</div>','长方形面积':'长方形面积公式：<div class="formula-box">S = 长 × 宽</div>','正方形面积':'正方形面积公式：<div class="formula-box">S = 边长 × 边长</div>','长方体体积':'长方体体积公式：<div class="formula-box">V = 长 × 宽 × 高</div>','正方体体积':'正方体体积公式：<div class="formula-box">V = 边长³</div>','勾股定理':'勾股定理：<div class="formula-box">a² + b² = c²</div>','梯形面积':'梯形面积公式：<div class="formula-box">S = (上底+下底)×高÷2</div>','圆柱体积':'圆柱体积公式：<div class="formula-box">V = πr²h</div>','圆锥体积':'圆锥体积公式：<div class="formula-box">V = πr²h/3</div>','球体体积':'球体体积公式：<div class="formula-box">V = 4πr³/3</div>','球体表面积':'球体表面积公式：<div class="formula-box">S = 4πr²</div>'};
+            for(const [k,v] of Object.entries(geom)){ if(lower.includes(k.toLowerCase())) return res+v; }
+            return res+`<p>抱歉，我暂时无法解析这个数学算式，请检查输入是否正确，或者换一种表达方式哦～</p>`;
+        }
+
+        // ========== 全学科知识库 ==========
+        const KNOWLEDGE_BASE = {
+            chinese: { tag:'<span class="subject-tag tag-chinese">语文</span>', data:{
+                '憧憬的意思':'<div class="vocab-box">憧憬 [chōng jǐng]：动词，指对美好事物的向往、期待。</div>',
+                '的地得的用法':'<div class="vocab-box">的、地、得用法区别</div>',
+                '画龙点睛的寓意':'<div class="vocab-box">画龙点睛</div>比喻在关键处点明实质',
+                '坚持不懈的意思':'<div class="vocab-box">坚持不懈</div>持之以恒',
+                '犹豫的近义词':'<div class="vocab-box">犹豫的近义词</div>迟疑、踌躇',
+                '美丽的近义词':'<div class="vocab-box">美丽的近义词</div>漂亮、秀丽',
+                '爱不释手的意思':'<div class="vocab-box">爱不释手</div>喜爱得舍不得放手',
+                '百折不挠的意思':'<div class="vocab-box">百折不挠</div>无论受多少挫折都不退缩',
+                '一丝不苟的意思':'<div class="vocab-box">一丝不苟</div>做事认真细致',
+                '胸有成竹的意思':'<div class="vocab-box">胸有成竹</div>做事之前已有充分准备',
+                '掩耳盗铃的寓意':'<div class="vocab-box">掩耳盗铃</div>自欺欺人',
+                '亡羊补牢的寓意':'<div class="vocab-box">亡羊补牢</div>出了问题及时补救',
+                '刻舟求剑的寓意':'<div class="vocab-box">刻舟求剑</div>拘泥不知变通',
+                '守株待兔的寓意':'<div class="vocab-box">守株待兔</div>心存侥幸',
+                '囫囵吞枣的意思':'<div class="vocab-box">囫囵吞枣</div>不加分析地笼统接受',
+                '琳琅满目的意思':'<div class="vocab-box">琳琅满目</div>美好事物很多',
+                '兴高采烈的近义词':'<div class="vocab-box">兴高采烈的近义词</div>欢天喜地',
+                '难过的近义词':'<div class="vocab-box">难过的近义词</div>悲伤、伤心'
+            }},
+            english: { tag:'<span class="subject-tag tag-english">英语</span>', data:{
+                'happy的近义词':'<div class="vocab-box english-vocab">happy 近义词</div>glad, pleased',
+                'give up是什么意思':'<div class="vocab-box english-vocab">give up</div>放弃、认输',
+                'apple的词性和用法':'<div class="vocab-box english-vocab">apple</div>名词，苹果',
+                'student的意思':'<div class="vocab-box english-vocab">student</div>学生',
+                'look forward to的用法':'<div class="vocab-box english-vocab">look forward to</div>期待，后接doing',
+                'beautiful的近义词':'<div class="vocab-box english-vocab">beautiful 近义词</div>pretty, gorgeous',
+                'important的近义词':'<div class="vocab-box english-vocab">important 近义词</div>significant',
+                'take off是什么意思':'<div class="vocab-box english-vocab">take off</div>起飞、脱下',
+                'make up的用法':'<div class="vocab-box english-vocab">make up</div>组成、编造',
+                'run into的意思':'<div class="vocab-box english-vocab">run into</div>偶然遇见'
+            }},
+            worldHistory: { tag:'<span class="subject-tag tag-history">世界历史</span>', data:{
+                '世界历史的主要阶段':'<div class="knowledge-card">古代文明→中世纪→近代早期→工业革命与世界大战→当代世界</div>',
+                '文艺复兴是什么':'<div class="knowledge-card">文艺复兴：14-17世纪，人文主义</div>',
+                '第一次世界大战':'<div class="knowledge-card">第一次世界大战：1914-1918</div>'
+            }},
+            chineseHistory: { tag:'<span class="subject-tag tag-history">中国历史</span>', data:{
+                '中国通史概览':'<div class="knowledge-card">先秦→秦汉→魏晋南北朝→隋唐→宋元→明清→近代→现代</div>',
+                '秦始皇统一六国':'<div class="knowledge-card">公元前221年，书同文车同轨</div>'
+            }},
+            astronomy: { tag:'<span class="subject-tag tag-astronomy">天文学</span>', data:{
+                '什么是黑洞':'<div class="knowledge-card">黑洞：引力极强，连光都无法逃脱</div>',
+                '太阳系的组成':'<div class="knowledge-card">太阳系：太阳、八大行星、矮行星</div>',
+                '什么是日食':'<div class="knowledge-card">日食：月球挡住太阳光</div>'
+            }},
+            computer: { tag:'<span class="subject-tag tag-computer">信息技术</span>', data:{
+                '什么是算法':'<div class="knowledge-card">算法：解决特定问题的有限步骤</div>',
+                '人工智能是什么':'<div class="knowledge-card">人工智能：模拟人类智能</div>',
+                '计算机网络怎么分类':'<div class="knowledge-card">计算机网络：LAN、MAN、WAN</div>',
+                '云计算的优势':'<div class="knowledge-card">云计算：按需获取，弹性扩展</div>',
+                '编程语言有哪些类型':'<div class="knowledge-card">编程语言：编译型、解释型、混合型</div>',
+                '什么是数据库':'<div class="knowledge-card">数据库：组织、存储和管理数据</div>',
+                '什么是操作系统':'<div class="knowledge-card">操作系统：管理硬件与软件资源</div>',
+                '什么是大数据':'<div class="knowledge-card">大数据：海量、多样化的数据集合</div>'
+            }},
+            physics: { tag:'<span class="subject-tag tag-physics">物理</span>', data:{
+                '什么是浮力':'<div class="knowledge-card">浮力：F浮=G排=ρ液gV排</div>',
+                '欧姆定律是什么':'<div class="knowledge-card">欧姆定律：I=U/R</div>',
+                '光的反射定律':'<div class="knowledge-card">光的反射：三线共面，两角相等</div>',
+                '功和能有什么区别':'<div class="knowledge-card">功W=Fs，动能Ek=½mv²，势能Ep=mgh</div>',
+                '牛顿三大定律':'<div class="knowledge-card">牛顿三大定律：惯性、F=ma、作用力与反作用力</div>',
+                '什么是重力':'<div class="knowledge-card">重力：G=mg</div>',
+                '什么是压强':'<div class="knowledge-card">压强：p=F/S</div>',
+                '什么是电磁感应':'<div class="knowledge-card">电磁感应：法拉第发现</div>'
+            }},
+            chemistry: { tag:'<span class="subject-tag tag-chemistry">化学</span>', data:{
+                '元素周期表是什么':'<div class="knowledge-card">元素周期表：门捷列夫1869年创建</div>',
+                '酸碱中和反应':'<div class="knowledge-card">酸碱中和：酸+碱→盐+水</div>',
+                '氧化还原反应例子':'<div class="knowledge-card">氧化还原：Fe+CuSO₄→FeSO₄+Cu</div>',
+                'pH值是什么意思':'<div class="knowledge-card">pH值：0~14，7为中性</div>',
+                '化学反应类型':'<div class="knowledge-card">化学反应类型：化合、分解、置换、复分解</div>',
+                '水的化学性质':'<div class="knowledge-card">水(H₂O)：无色无味，沸点100°C</div>',
+                '常见的化学材料':'<div class="knowledge-card">常见化学材料：碳酸钙、聚乙烯等</div>'
+            }},
+            biology: { tag:'<span class="subject-tag tag-biology">生物</span>', data:{
+                '细胞的结构是什么':'<div class="knowledge-card">细胞：膜、质、核，植物有壁、液泡、叶绿体</div>',
+                'DNA的作用':'<div class="knowledge-card">DNA：双螺旋，储存遗传信息</div>',
+                '生态系统包括哪些':'<div class="knowledge-card">生态系统：生产者、消费者、分解者</div>',
+                '人体免疫系统如何工作':'<div class="knowledge-card">免疫系统：三道防线，特异性免疫</div>',
+                '什么是光合作用':'<div class="knowledge-card">光合作用：6CO₂+6H₂O→C₆H₁₂O₆+6O₂</div>',
+                '人体主要系统':'<div class="knowledge-card">人体八大系统：消化、呼吸等</div>',
+                '血液循环':'<div class="knowledge-card">血液循环：体循环与肺循环</div>'
+            }},
+            geography: { tag:'<span class="subject-tag tag-geography">地理</span>', data:{
+                '地球的内部结构':'<div class="knowledge-card">地球内部：地壳、地幔、地核</div>',
+                '世界主要气候类型':'<div class="knowledge-card">世界气候：热带、温带、寒带、高山</div>',
+                '板块构造学说':'<div class="knowledge-card">板块构造：六大板块，碰撞与张裂</div>',
+                '水循环的过程':'<div class="knowledge-card">水循环：蒸发、降水、径流</div>',
+                '世界气候类型':'<div class="knowledge-card">气候类型：雨林、草原、沙漠等</div>',
+                '中国地理概况':'<div class="knowledge-card">中国：960万km²，西高东低</div>',
+                '大气环流':'<div class="knowledge-card">大气环流：三圈环流，气压带风带</div>'
+            }},
+            company: {
+                greetings:{ keywords:['你好','嗨','hello'], responses:['你好呀！今天过得怎么样？'] },
+                thanks:{ keywords:['谢谢'], responses:['不客气！'] },
+                farewells:{ keywords:['再见'], responses:['再见啦！'] },
+                comfort:{ keywords:['好累','难过'], responses:['抱抱你，辛苦了'] },
+                blessings:{ keywords:['祝我'], responses:['祝你天天开心！'] },
+                jokes:{ keywords:['笑话'], responses:['给你讲个笑话…'] }
+            }
+        };
+
+        // ========== 意图识别 ==========
+        function detectIntent(input){
+            const lower=input.toLowerCase().trim();
+            const mathKW=['加','减','乘','除','等于','多少','x=','求x','求y','公式','面积','体积','周长','方程','计算','次方','平方','立方','方程组','解方程','百分之'];
+            if(mathKW.some(k=>lower.includes(k))||/[\d+\-*/()x=y%^]/.test(lower)&&/[\d=]/.test(lower)) return 'math';
+            const timeKW=['几点','时间','日期','农历','阴历','生肖','星座','星期几','今天几号','今年'];
+            if(timeKW.some(k=>lower.includes(k))) return 'time';
+            const chnKW=['意思','成语','近义词','反义词','用法','拼音','汉字','词语','的地得','修辞','标点','寓意'];
+            if(chnKW.some(k=>lower.includes(k))){ const m=fuzzyMatchInDict(input,KNOWLEDGE_BASE.chinese.data); if(m&&m.score>=1) return 'chinese'; }
+            const engKW=['意思','近义词','反义词','词性','用法','翻译','英语','英文','单词','时态','语法','短语','音标'];
+            if(engKW.some(k=>lower.includes(k))||/^[a-zA-Z\s]+$/.test(input.trim())&&input.trim().length<60){ const m=fuzzyMatchInDict(input,KNOWLEDGE_BASE.english.data); if(m&&m.score>=1) return 'english'; if(/^[a-zA-Z\s]+$/.test(input.trim())) return 'english'; }
+            const histWorldKW=['世界历史','古埃及','文艺复兴','世界大战','工业革命','中世纪','罗马','希腊'];
+            if(histWorldKW.some(k=>lower.includes(k))) return 'worldHistory';
+            const histChKW=['中国历史','中国通史','朝代','秦始皇','唐朝','宋朝','清朝','夏商周','汉朝'];
+            if(histChKW.some(k=>lower.includes(k))) return 'chineseHistory';
+            const astroKW=['天文','宇宙','黑洞','星系','恒星','行星','太阳系','日食','月食','流星'];
+            if(astroKW.some(k=>lower.includes(k))) return 'astronomy';
+            const compKW=['计算机','编程','代码','人工智能','AI','编程语言','算法','程序','网络','数据库','云计算','大数据','操作系统'];
+            if(compKW.some(k=>lower.includes(k))) return 'computer';
+            const physKW=['物理','浮力','牛顿','定律','重力','压强','速度','加速度','能量','力','密度','功','功率','动能','势能','欧姆定律','电压','电流','电阻','反射','电磁感应'];
+            if(physKW.some(k=>lower.includes(k))) return 'physics';
+            const chemKW=['化学','元素','反应','酸碱','中和','分子','原子','周期表','化学式','氧化','还原','pH','材料','碳酸钙','硅酸钠'];
+            if(chemKW.some(k=>lower.includes(k))) return 'chemistry';
+            const bioKW=['生物','细胞','光合作用','DNA','基因','人体','器官','消化','呼吸','遗传','生态系统','循环','免疫','分类'];
+            if(bioKW.some(k=>lower.includes(k))) return 'biology';
+            const geoKW=['地理','地球','气候','地形','山脉','河流','板块','地震','火山','经纬度','大气环流','水循环'];
+            if(geoKW.some(k=>lower.includes(k))) return 'geography';
+            for(const [type,cfg] of Object.entries(KNOWLEDGE_BASE.company)){ if(cfg.keywords.some(k=>lower.includes(k))) return `company-${type}`; }
+            if(lower.includes('知识库')||lower.includes('会什么')||lower.includes('功能')||lower.includes('能做什么')) return 'knowledge';
+            if(lower.includes('记忆')||lower.includes('记住了什么')||lower.includes('上下文')) return 'memory';
+            const fuzzyChn=fuzzyMatchInDict(input,KNOWLEDGE_BASE.chinese.data); if(fuzzyChn&&fuzzyChn.score>=1.5) return 'chinese';
+            const fuzzyEng=fuzzyMatchInDict(input,KNOWLEDGE_BASE.english.data); if(fuzzyEng&&fuzzyEng.score>=1.5) return 'english';
+            return 'conversation';
+        }
+
+        function handleTimeQuery(input){
+            const info=getRealTimeInfo(); const lower=input.toLowerCase();
+            let res=`<span class="subject-tag tag-time">实时信息</span><br>`; let specific=false;
+            if(lower.includes('几点')||lower.includes('时间')){ res+=`当前时间：<strong>${info.time}</strong><br>`; specific=true; }
+            if(lower.includes('日期')||lower.includes('几号')||lower.includes('今天')){ res+=`公历日期：<strong>${info.solar}</strong><br>`; specific=true; }
+            if(lower.includes('农历')||lower.includes('阴历')){ res+=`农历日期：<strong>${info.lunar}</strong><br>`; specific=true; }
+            if(lower.includes('生肖')||lower.includes('属相')||lower.includes('什么年')){ res+=`本年生肖：<strong>${info.animal}年</strong><br>`; specific=true; }
+            if(lower.includes('星座')){ res+=`当前星座：<strong>${info.starSign}</strong><br>`; specific=true; }
+            if(lower.includes('星期')||lower.includes('周几')){ res+=`今天是：<strong>${info.week}</strong><br>`; specific=true; }
+            if(lower.includes('今年')||lower.includes('年份')){ res+=`今年是：<strong>${info.year}年（${info.animal}年）</strong><br>`; specific=true; }
+            if(!specific){ res+=`当前时间：<strong>${info.time}</strong><br>公历：<strong>${info.solar}</strong><br>农历：<strong>${info.lunar}</strong><br>生肖：<strong>${info.animal}年</strong><br>星座：<strong>${info.starSign}</strong>`; }
+            return res;
+        }
+
+        function handleCompanyQuery(type){
+            const parts=type.split('-'); if(parts.length<2) return '你好呀！有什么我可以帮你的吗？';
+            const key=parts[1]; const cfg=KNOWLEDGE_BASE.company[key];
+            if(!cfg||!cfg.responses) return '你好呀！有什么我可以帮你的吗？';
+            return cfg.responses[Math.floor(Math.random()*cfg.responses.length)];
+        }
+
+        function processUserInput(input,chatId){
+            const trimmed=input.trim(); if(!trimmed) return null;
+            const intent=detectIntent(trimmed); const current=chatData[chatId];
+            current.context.push({role:'user',content:trimmed,intent,time:new Date()});
+            if(current.context.length>MAX_CONTEXT_LENGTH*2) current.context.splice(0,current.context.length-MAX_CONTEXT_LENGTH*2);
+            let response='';
+            switch(intent){
+                case 'math': response=handleMathQuery(trimmed); break;
+                case 'time': response=handleTimeQuery(trimmed); break;
+                case 'chinese':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.chinese.data); response=KNOWLEDGE_BASE.chinese.tag+(m?m.content:' 抱歉，暂时没找到这个词～'); break; }
+                case 'english':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.english.data); response=KNOWLEDGE_BASE.english.tag+(m?m.content:' 抱歉，没学会这个词～'); break; }
+                case 'worldHistory':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.worldHistory.data); response=KNOWLEDGE_BASE.worldHistory.tag+(m?m.content:' 知识库暂无此内容～'); break; }
+                case 'chineseHistory':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.chineseHistory.data); response=KNOWLEDGE_BASE.chineseHistory.tag+(m?m.content:' 知识库暂无此内容～'); break; }
+                case 'astronomy':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.astronomy.data); response=KNOWLEDGE_BASE.astronomy.tag+(m?m.content:' 天文知识还在学习～'); break; }
+                case 'computer':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.computer.data); response=KNOWLEDGE_BASE.computer.tag+(m?m.content:' 信息技术知识库扩充中～'); break; }
+                case 'physics':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.physics.data); response=KNOWLEDGE_BASE.physics.tag+(m?m.content:' 物理知识暂无～'); break; }
+                case 'chemistry':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.chemistry.data); response=KNOWLEDGE_BASE.chemistry.tag+(m?m.content:' 化学知识暂无～'); break; }
+                case 'biology':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.biology.data); response=KNOWLEDGE_BASE.biology.tag+(m?m.content:' 生物知识暂无～'); break; }
+                case 'geography':{ const m=fuzzyMatchInDict(trimmed,KNOWLEDGE_BASE.geography.data); response=KNOWLEDGE_BASE.geography.tag+(m?m.content:' 地理知识暂无～'); break; }
+                case 'knowledge': response='<span class="subject-tag tag-physics">系统</span> 📚 全学科知识库已加载'; break;
+                case 'memory': response='<span class="subject-tag tag-physics">记忆状态</span> 当前消息数：'+chatData[currentChat].messages.length; break;
+                default:
+                    if(intent.startsWith('company-')) response=handleCompanyQuery(intent);
+                    else response='你可以问我数学、物理、化学、生物等学科的问题哦！';
+            }
+            current.context.push({role:'bot',content:response,time:new Date()});
+            if(current.messages.length===0){
+                current.title=trimmed.length>10?trimmed.substring(0,10)+'...':trimmed;
+                const tab=document.querySelector(`.chat-tab[data-id="${chatId}"] span:first-child`); if(tab) tab.innerText=current.title;
+            }
+            localStorage.setItem('chatData',JSON.stringify(chatData));
+            return response;
+        }
+
+        // ========== 多对话管理 ==========
+        function renderChat(cid){
+            const box=document.getElementById('chatBox'); const data=chatData[cid]; if(!data) return; box.innerHTML='';
+            data.messages.forEach(msg=>{ const el=document.createElement('div'); el.className=`message ${msg.isUser?'user-message':'bot-message'}`; el.innerHTML=`<div class="message-avatar"><i class="fas fa-${msg.isUser?'user':'robot'}"></i></div><div class="message-content">${msg.content}<div class="message-time">${msg.time}</div></div>`; box.appendChild(el); });
+            box.scrollTop=box.scrollHeight;
+        }
+        function addNewChat(){
+            chatId++; const newId=`chat${chatId}`; chatData[newId]={title:'新对话',messages:[],context:[]};
+            const tab=document.createElement('div'); tab.className='chat-tab'; tab.dataset.id=newId; tab.innerHTML=`<span>新对话</span><span class="chat-tab-close" data-id="${newId}">&times;</span>`;
+            document.getElementById('chatTabs').insertBefore(tab,document.getElementById('addChatTab')); switchChat(newId); localStorage.setItem('chatData',JSON.stringify(chatData));
+        }
+        function switchChat(cid){ if(!chatData[cid]) return; currentChat=cid; document.querySelectorAll('.chat-tab').forEach(t=>t.classList.toggle('active',t.dataset.id===cid)); renderChat(cid); }
+        function closeChat(cid){ if(Object.keys(chatData).length<=1){ alert('不能关闭最后一个对话哦！'); return; } delete chatData[cid]; document.querySelector(`.chat-tab[data-id="${cid}"]`).remove(); switchChat(document.querySelector('.chat-tab').dataset.id); localStorage.setItem('chatData',JSON.stringify(chatData)); }
+        function addMessageToChat(content,isUser,cid){ chatData[cid].messages.push({isUser,content,time:getCurrentTimeStr()}); localStorage.setItem('chatData',JSON.stringify(chatData)); }
+
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded',()=>{
+            const passDiv=document.getElementById('passwordProtection'), main=document.getElementById('mainContainer'), passInp=document.getElementById('passwordInput'), passBtn=document.getElementById('passwordBtn'), passErr=document.getElementById('passwordError'), initTime=document.getElementById('initTime');
+            let init=false;
+            function verify(){
+                if(passInp.value.trim()===CORRECT_PASSWORD){ passDiv.style.display='none'; main.style.display='flex'; localStorage.setItem('passwordVerified','true'); initTime.innerText=getCurrentTimeStr(); if(!init){ initializeApp(); init=true; } }
+                else { passErr.style.display='block'; passInp.focus(); }
+            }
+            passBtn.addEventListener('click',verify); passInp.addEventListener('keydown',e=>e.key==='Enter'&&verify());
+            if(localStorage.getItem('passwordVerified')==='true'){ passDiv.style.display='none'; main.style.display='flex'; initTime.innerText=getCurrentTimeStr(); if(!init){ initializeApp(); init=true; } }
+
+            function initializeApp(){
+                renderRealTimeInfo(); setInterval(renderRealTimeInfo,1000);
+                const saved=JSON.parse(localStorage.getItem('chatData')); if(saved){ chatData=saved; let max=0; Object.keys(chatData).forEach(k=>{ const n=parseInt(k.replace('chat','')); if(!isNaN(n)&&n>max) max=n; }); chatId=max; if(!chatData[currentChat]) currentChat=Object.keys(chatData)[0]; const tabs=document.getElementById('chatTabs'), addTab=document.getElementById('addChatTab'); document.querySelectorAll('.chat-tab').forEach(t=>t.remove()); Object.keys(chatData).forEach(id=>{ const tab=document.createElement('div'); tab.className=id===currentChat?'chat-tab active':'chat-tab'; tab.dataset.id=id; tab.innerHTML=`<span>${chatData[id].title}</span><span class="chat-tab-close" data-id="${id}">&times;</span>`; tabs.insertBefore(tab,addTab); }); renderChat(currentChat); }
+                const box=document.getElementById('chatBox'), inp=document.getElementById('chatInput'), sendBtn=document.getElementById('sendBtn'), typing=document.getElementById('typingIndicator'), knowBtn=document.getElementById('knowledgeBtn'), memBtn=document.getElementById('memoryBtn'), addChatBtn=document.getElementById('addChatTab'), tabs=document.getElementById('chatTabs');
+                function send(){ const txt=inp.value.trim(); if(!txt) return; addMessageToChat(txt,true,currentChat); renderChat(currentChat); inp.value=''; inp.style.height='auto'; typing.style.display='block'; box.scrollTop=box.scrollHeight; setTimeout(()=>{ typing.style.display='none'; const resp=processUserInput(txt,currentChat); if(resp){ addMessageToChat(resp,false,currentChat); renderChat(currentChat); } },600+Math.random()*400); }
+                sendBtn.addEventListener('click',send); inp.addEventListener('keydown',e=>e.key==='Enter'&&!e.shiftKey&&(e.preventDefault(),send())); inp.addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+                document.querySelectorAll('.feature-item').forEach(item=>{ item.addEventListener('click',function(){ const ex=this.getAttribute('data-example'); if(ex){ inp.value=ex; inp.focus(); inp.style.height=inp.scrollHeight+'px'; } }); });
+                addChatBtn.addEventListener('click',addNewChat);
+                tabs.addEventListener('click',e=>{ const tab=e.target.closest('.chat-tab'), close=e.target.closest('.chat-tab-close'); if(close){ e.stopPropagation(); closeChat(close.dataset.id); } else if(tab) switchChat(tab.dataset.id); });
+                knowBtn.addEventListener('click',()=>{ inp.value='我的知识库有什么内容'; send(); }); memBtn.addEventListener('click',()=>{ inp.value='我的记忆状态'; send(); });
+                inp.focus();
+            }
+        });
+    </script>
+</body>
+</html>
